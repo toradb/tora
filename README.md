@@ -38,6 +38,25 @@
 - Performance indicators and server statistics
 - Parameter editor (P-file editor)
 
+### Oracle RAC Monitoring (New)
+- Multi-instance monitoring via GV$ global views
+- Cluster interconnect performance tracking
+- Cache Fusion and Global Cache statistics
+- Service status and load balancing across nodes
+- GES (Global Enqueue Service) lock analysis
+
+### Performance Analytics (New)
+- **ASH (Active Session History)** - Top SQL, wait class analysis, session activity timeline
+- **AWR (Automatic Workload Repository)** - Snapshot browser, top events, report generation
+- **Real-Time SQL Monitor** - Active SQL monitoring (Oracle 11g+)
+- **DBMS_XPLAN** - Enhanced execution plan visualization
+
+### Storage & Security (New)
+- **ASM Monitoring** - Disk group and disk detail monitoring
+- **Tablespace Analytics** - Usage trends and space prediction
+- **Unified Auditing** - Audit trail viewer (Oracle 12c+)
+- **TDE Status** - Encryption wallet and tablespace encryption monitoring
+
 ### Administration Tools
 - **Security Manager** - User and role management
 - **Storage Manager** - Object and extent viewer
@@ -56,7 +75,9 @@
 
 | Database | Version | Status |
 |----------|---------|--------|
-| Oracle Database | 11g, 12c, 18c, 19c, 21c, 23ai | Full support |
+| Oracle Database | 12c, 18c, 19c (LTS), 21c, 23ai | Full support |
+| Oracle RAC | 12c+ | Multi-instance monitoring |
+| Oracle Autonomous DB | 19c+ | Cloud connectivity |
 | PostgreSQL | 12+ | Supported |
 | MySQL | 5.7+ / 8.0+ | Supported |
 
@@ -195,6 +216,23 @@ tora
 
 ---
 
+## Docker
+
+Run TOra using Docker:
+
+```bash
+# Build the Docker image
+docker build -t tora .
+
+# Run with X11 forwarding (Linux)
+docker run -it --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix tora
+
+# Start TOra with Oracle XE and PostgreSQL for development
+docker compose up -d
+```
+
+---
+
 ## Project Structure
 
 ```
@@ -204,16 +242,26 @@ tora/
   |    +-- help/            # User help files
   +-- extlibs/              # Bundled external libraries
   |    +-- loki/            # Loki library
-  |    +-- qscintilla2/     # QScintilla2 editor component
   |    +-- trotl/           # Oracle OCI wrapper
   |    +-- parsing/         # SQL parser
   +-- src/                  # Source code
-  |    +-- core/            # Core classes
+  |    +-- core/            # Core classes (ToConnection)
   |    +-- editor/          # Editor components
   |    +-- tools/           # TOra tools
   |    +-- connection/      # DB connection providers
+  |    |    +-- oracle/     # Oracle OCI + RAC support
+  |    |    +-- postgresql/ # PostgreSQL provider
+  |    |    +-- mysql/      # MySQL provider
   |    +-- result/          # Result display widgets
   |    +-- tests/           # Unit tests
+  +-- sql/                  # SQL query templates
+  |    +-- oracle/rac/      # RAC monitoring queries
+  |    +-- oracle/ash/      # ASH analysis queries
+  |    +-- oracle/awr/      # AWR report queries
+  |    +-- oracle/monitor/  # SQL Monitor queries
+  |    +-- oracle/security/ # Audit & encryption queries
+  |    +-- oracle/storage/  # Tablespace & ASM queries
+  +-- docker/               # Docker support
   +-- rpm/                  # RPM packaging
 ```
 
@@ -259,10 +307,22 @@ TOra was originally developed by Henrik Johnson of Quest Software, Inc. (pre 1.3
 
 ---
 
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for the full revitalization plan, including:
+- Oracle 19c/21c/23ai version support
+- RAC multi-instance monitoring
+- ASH/AWR performance analytics
+- Cloud/Autonomous DB connectivity
+- Qt6 migration
+
+---
+
 ## Links
 
 - **Homepage**: [https://github.com/toradb/tora](https://github.com/toradb/tora)
 - **Bug Reports**: [GitHub Issues](https://github.com/toradb/tora/issues)
+- **Roadmap**: [ROADMAP.md](ROADMAP.md)
 - **Mailing List**: tora-develop@lists.sourceforge.net
 
 All trademarks belong to their respective owners.

@@ -1,0 +1,63 @@
+# TOra - Docker Compose configuration
+# Provides TOra with optional Oracle and PostgreSQL databases for development
+#
+# Usage:
+#   docker compose up -d        # Start all services
+#   docker compose up tora       # Start TOra only
+#   docker compose up oracle     # Start Oracle XE for testing
+
+services:
+  # TOra Application
+  tora:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - tora-config:/home/tora/.config/tora
+    network_mode: host
+    depends_on:
+      - oracle
+      - postgresql
+
+  # Oracle Database Express Edition (for development/testing)
+  oracle:
+    image: container-registry.oracle.com/database/express:21.3.0-xe
+    environment:
+      - ORACLE_PWD=${ORACLE_PWD:-Welcome1}
+      - ORACLE_CHARACTERSET=AL32UTF8
+    ports:
+      - "1521:1521"
+      - "5500:5500"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "sqlplus", "-L", "sys/$$ORACLE_PWD@//localhost:1521/XE as sysdba", "@/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  # PostgreSQL (for development/testing)
+  postgresql:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=${PG_USER:-tora}
+      - POSTGRES_PASSWORD=${PG_PASSWORD:-tora}
+      - POSTGRES_DB=${PG_DB:-toratest}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tora-config:
+  oracle-data:
+  pg-data:
