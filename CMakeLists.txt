@@ -1,5 +1,6 @@
 #Project Setup
-PROJECT(TOra)
+CMAKE_MINIMUM_REQUIRED(VERSION 3.16 FATAL_ERROR)
+PROJECT(TOra LANGUAGES CXX C)
 
 ##############################################################################################################
 ########## CMake Setup                                                                              ##########
@@ -42,10 +43,6 @@ OPTION(TEST_APP16 "cmdline SQL converter" ON)
 OPTION(TEST_APP17 "cmdline qdecimal" ON)
 OPTION(TEST_APP18 "TOMVC" ON)
 
-#Set our CMake minimum version
-#Require 2.4.2 for Qt finding
-#Require 2.4.3 for moc change detection and rpath updates for custom cairo install
-CMAKE_MINIMUM_REQUIRED(VERSION 3.1 FATAL_ERROR) # qt5 requirement
 #CMAKE_POLICY(SET CMP0046 OLD) # The dependency target "revisiontag" of target "tora" does not exist
 #CMAKE_POLICY(SET CMP0042 OLD) # MACOSX_RPATH
 
@@ -106,9 +103,9 @@ ELSE()
 ENDIF()
 
 IF (Boost_FOUND)
-    MESSAGE(STATUS "Found Boost libraries for debug build: ${Boost_INCLUDE_DIRS}; libs: ${Boost_LIBRARY_DIRS}")
+    MESSAGE(STATUS "Found Boost libraries: ${Boost_INCLUDE_DIRS}; libs: ${Boost_LIBRARY_DIRS}")
 ELSE (Boost_FOUND)
-    MESSAGE(FATAL_ERROR "Boost libs not found.")
+    MESSAGE(FATAL_ERROR "Boost libs not found. Install libboost-dev (>= 1.71.0)")
 ENDIF (Boost_FOUND)
 
 IF (APPLE)
@@ -134,8 +131,9 @@ SET(PLUGIN_PERMISSIONS WORLD_EXECUTE GROUP_EXECUTE OWNER_EXECUTE WORLD_READ GROU
 
 ##############################################################################################################
 ########## check for the CPU we build for                                                           ##########
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 IF (CMAKE_COMPILER_IS_GNUCC)
   SET(CMAKE_CXX_FLAGS_DEBUG   "-Wall -ggdb3 -O0 -fno-inline -rdynamic")
   SET(CMAKE_C_FLAGS_DEBUG     "-Wall -ggdb3 -O0 -fno-inline -rdynamic")

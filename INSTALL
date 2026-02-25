@@ -1,4 +1,13 @@
+TOra - Installation Instructions
+================================
 
-Automake tools are no more supported.
+For detailed build instructions, see README.md.
 
-See README.CMAKE.
+Quick Start (Linux):
+
+  mkdir build && cd build
+  cmake -DCMAKE_BUILD_TYPE=Release ..
+  make -j$(nproc)
+  sudo make install
+
+For CMake-specific options and configuration, see README.CMAKE.

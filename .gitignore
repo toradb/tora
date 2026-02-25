@@ -1,79 +1,119 @@
 ########################################
+#             Build Output             #
+########################################
+build/
+build-*/
+cmake-build-*/
+CMakeCache.txt
+CPackConfig.cmake
+CPackSourceConfig.cmake
+cmake_uninstall.cmake
+**/CMakeFiles/
+**/cmake_install.cmake
+**/*.dir/
+**/RelWithDebInfo/
+**/Release/
+**/Debug/
+*/Debug
+*/*/Debug
+*/*/*_lib.dir
+LastVersion.txt
+
+########################################
 #             MSVC Build               #
 ########################################
 ipch/
+**/*.vcxproj
+**/*.vcxproj.filters
+**/*.depends
+**/*.sln
+**/*.lib
+**/*.wixobj
+**/*.wixpdb
+**/*.wxi
+**/*.msi
+TOra.opensdf
+TOra.VC.opendb
+TOra.VC.VC.opendb
+TOra.VC.db
+TOra.sdf
+
+########################################
+#             Generated Sources        #
+########################################
 **/qrc_*.cpp
 **/*.cxx
 **/*.cxx_parameters
 **/moc_*.cpp
 **/moc_*.cpp_parameters
-**/*.vcxproj
-**/*.vcxproj.filters
-**/CMakeFiles/
-*/Debug
-*/*/Debug
-*/*/*_lib.dir
-extlibs/trotl/src/trotl.dir/
-#**/Release/
-**/cmake_install.cmake
-**/*.depends
-**/*.sln
-CMakeCache.txt
-CPackConfig.cmake
-CPackSourceConfig.cmake
-TOra.opensdf
-TOra.VC.opendb
-TOra.sdf
-cmake_uninstall.cmake
-**/*.wixobj
-**/*.wixpdb
-**/*.lib
-
-########################################
-#             Generated source(s)      #
-########################################
 toversion.h
 gitrevision.h
 gitrevision.h.txt
 gitrevision.txt
+gitrevision.bat
 src/ui_*.h
 src/tora_toad.qm
-**/*.dir/
-**/RelWithDebInfo/
-**/Release/
-**/Debug/
+**/*.a
 extlibs/libantlr3c-3.5.1/antlr3config.h
 **/heat.wxs
-**/*.wxi
-**/*.msi
-**/*.a
-TOra.VC.VC.opendb
-TOra.VC.db
-gitrevision.bat
+extlibs/trotl/src/trotl.dir/
 
 ########################################
-#             Eclise                   #
+#             IDE / Editor             #
 ########################################
+# Eclipse
 .cproject
 .project
-.vs/
 .settings/
 
+# Visual Studio
+.vs/
+
+# Visual Studio Code
+.vscode/
+
+# CLion / JetBrains
+.idea/
+*.iml
+
+# Qt Creator
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user
+
+# Kate / KDevelop
+*.kate-swp
+*.kdev4
+.kdev4/
+
+########################################
+#             OS-Specific              #
+########################################
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+.directory
+
+########################################
+#             Misc                     #
+########################################
 .gitignore~
 **/*~
 **/*.p12
 **/*.rej
 **/*.orig
-
-########################################
-#             cmake                    #
-########################################
-# build directory naming convention
-build/
-LastVersion.txt
-
-
-########################################
-#             Misc                     #
-########################################
 **/*.sql
+**/*.swp
+**/*.bak
+*.log
+core
+core.*
