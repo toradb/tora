@@ -447,6 +447,103 @@ static toSQL SQLSessionsMySQL(
     "",
     "QMYSQL");
 
+/* Oracle 19c+ session listing with additional columns for SQL monitoring and container info */
+static toSQL SQLSessions19c(
+    "toSession:ListSession",
+    "SELECT a.Sid \"SID\",\n"
+    "       a.Serial# \"Serial#\",\n"
+    "       a.UserName \"Username\",\n"
+    "       a.SchemaName \"Schema\",\n"
+    "       a.Status \"Status\",\n"
+    "       a.Server \"Server\",\n"
+    "       a.OsUser \"Osuser\",\n"
+    "       a.Machine \"Machine\",\n"
+    "       a.Program \"Program\",\n"
+    "       a.Type \"Type\",\n"
+    "       a.Module \"Module\",\n"
+    "       a.Action \"Action\",\n"
+    "       a.Client_Info \"Client Info\",\n"
+    "       a.Con_Id \"Container\",\n"
+    "       sw.wait_class, \n"
+    "       sw.event,      \n"
+    "       a.last_call_et \"Last Call(s)\",\n"
+    "       a.Process \"Cl. PID\",\n"
+    "       e.SPid \"Srv. PID\",\n"
+    "       d.sql_text \"Current statement\",\n"
+    "       a.SQL_Address||':'||a.SQL_Hash_Value \" SQL Address\",          \n"
+    "       a.Prev_SQL_Addr||':'||a.Prev_Hash_Value \" Prev SQl Address\",  \n"
+    "       a.SQL_ID as            \" SQL_ID\",                             \n"
+    "       a.SQL_CHILD_NUMBER as  \" SQL_CHILD_NUMBER\",                   \n"
+    "       a.PREV_SQL_ID as       \" PREV_SQL_ID\",                        \n"
+    "       a.PREV_CHILD_NUMBER as \" PREV_CHILD_NUMBER\"                   \n"
+    "  FROM v$session a                                                    \n"
+    "       left join v$sql d on (a.sql_address = d.address and            \n"
+    "                             a.sql_hash_value=d.hash_value and        \n"
+    "                             a.sql_child_number = d.child_number)     \n"
+    "       left join v$process e on (a.paddr = e.addr)                    \n"
+    "       left join v$session_wait sw on (sw.sid = a.SID)                \n"
+    " WHERE 1=1                                                            \n"
+    "%1 ORDER BY a.Sid",
+    "",
+    "1900");
+
+/* RAC-aware session listing using GV$ global views */
+static toSQL SQLSessionsRAC(
+    "toSession:ListSessionRAC",
+    "SELECT a.Inst_Id \"Inst\",\n"
+    "       a.Sid \"SID\",\n"
+    "       a.Serial# \"Serial#\",\n"
+    "       a.UserName \"Username\",\n"
+    "       a.SchemaName \"Schema\",\n"
+    "       a.Status \"Status\",\n"
+    "       a.Server \"Server\",\n"
+    "       a.OsUser \"Osuser\",\n"
+    "       a.Machine \"Machine\",\n"
+    "       a.Program \"Program\",\n"
+    "       a.Type \"Type\",\n"
+    "       a.Module \"Module\",\n"
+    "       a.Action \"Action\",\n"
+    "       a.Client_Info \"Client Info\",\n"
+    "       sw.wait_class, \n"
+    "       sw.event,      \n"
+    "       a.last_call_et \"Last Call(s)\",\n"
+    "       a.Process \"Cl. PID\",\n"
+    "       e.SPid \"Srv. PID\",\n"
+    "       d.sql_text \"Current statement\",\n"
+    "       a.SQL_ID as            \" SQL_ID\",                             \n"
+    "       a.SQL_CHILD_NUMBER as  \" SQL_CHILD_NUMBER\",                   \n"
+    "       a.PREV_SQL_ID as       \" PREV_SQL_ID\",                        \n"
+    "       a.PREV_CHILD_NUMBER as \" PREV_CHILD_NUMBER\"                   \n"
+    "  FROM gv$session a                                                   \n"
+    "       left join gv$sql d on (a.inst_id = d.inst_id and               \n"
+    "                             a.sql_address = d.address and            \n"
+    "                             a.sql_hash_value=d.hash_value and        \n"
+    "                             a.sql_child_number = d.child_number)     \n"
+    "       left join gv$process e on (a.inst_id = e.inst_id and           \n"
+    "                                  a.paddr = e.addr)                   \n"
+    "       left join gv$session_wait sw on (a.inst_id = sw.inst_id and    \n"
+    "                                        sw.sid = a.SID)               \n"
+    " WHERE 1=1                                                            \n"
+    "%1 ORDER BY a.Inst_Id, a.Sid",
+    "List sessions across all RAC instances using GV$ views",
+    "1000");
+
+/* Oracle 19c+ open cursors with additional columns */
+static toSQL SQLOpenCursors19c(
+    "toSession:OpenCursor",
+    " select SQL_Text SQL                        \n"
+    "       , CURSOR_TYPE                        \n"
+    "       , LAST_SQL_ACTIVE_TIME               \n"
+    "       , SQL_EXEC_ID                        \n"
+    "       , c.SQL_ID     as \" sql_id\"        \n"
+    "       , child_number as \" child_number\"  \n"
+    "       , c.CON_ID     as \" con_id\"        \n"
+    " from v$open_cursor c \n"
+    " join (select distinct ADDRESS, HASH_VALUE, SQL_ID, child_number from v$sql_plan) p on c.ADDRESS = p.ADDRESS and c.HASH_VALUE = p.HASH_VALUE and c.sql_id = p.sql_id \n"
+    " where sid = :f1<char[101]>",
+    "",
+    "1900");
+
 
 toResultSessions::toResultSessions(QWidget *parent, const char *name)
     : Sessions::MVC(parent)

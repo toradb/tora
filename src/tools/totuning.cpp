@@ -637,6 +637,85 @@ static toSQL SQLChartsRedo7(
     "",
     "0703");
 
+/* Oracle 19c+ wait event classes with additional detail */
+static toSQL SQLChartsWaitClass19c(
+    "toTuning:Charts:4BBWait classes",
+    "SELECT SYSDATE,\n"
+    "       SUM(CASE WHEN wait_class = 'User I/O' THEN time_waited_micro ELSE 0 END)/1000000 \"User I/O\",\n"
+    "       SUM(CASE WHEN wait_class = 'System I/O' THEN time_waited_micro ELSE 0 END)/1000000 \"System I/O\",\n"
+    "       SUM(CASE WHEN wait_class = 'Network' THEN time_waited_micro ELSE 0 END)/1000000 \"Network\",\n"
+    "       SUM(CASE WHEN wait_class = 'Application' THEN time_waited_micro ELSE 0 END)/1000000 \"Application\",\n"
+    "       SUM(CASE WHEN wait_class = 'Concurrency' THEN time_waited_micro ELSE 0 END)/1000000 \"Concurrency\",\n"
+    "       SUM(CASE WHEN wait_class = 'Commit' THEN time_waited_micro ELSE 0 END)/1000000 \"Commit\",\n"
+    "       SUM(CASE WHEN wait_class = 'Configuration' THEN time_waited_micro ELSE 0 END)/1000000 \"Configuration\",\n"
+    "       SUM(CASE WHEN wait_class = 'Cluster' THEN time_waited_micro ELSE 0 END)/1000000 \"Cluster\",\n"
+    "       SUM(CASE WHEN wait_class = 'Other' THEN time_waited_micro ELSE 0 END)/1000000 \"Other\"\n"
+    "  FROM v$system_event\n"
+    " WHERE wait_class != 'Idle'",
+    "Generate chart of system wait classes (Oracle 19c+)",
+    "1900");
+
+/* Oracle 19c+ PGA/SGA memory advisory */
+static toSQL SQLMemoryAdvisory19c(
+    "toTuning:MemoryAdvisory",
+    "SELECT component \"Component\",\n"
+    "       current_size/1024/1024 \"Current (MB)\",\n"
+    "       min_size/1024/1024 \"Min (MB)\",\n"
+    "       max_size/1024/1024 \"Max (MB)\",\n"
+    "       user_specified_size/1024/1024 \"User Specified (MB)\",\n"
+    "       last_oper_type \"Last Operation\",\n"
+    "       last_oper_time \"Last Op Time\",\n"
+    "       granule_size/1024/1024 \"Granule (MB)\"\n"
+    "  FROM v$memory_dynamic_components\n"
+    " ORDER BY component",
+    "Display dynamic memory component advisory (Oracle 19c+)",
+    "1900",
+    "Oracle");
+
+/* Oracle 19c+ system time model statistics */
+static toSQL SQLTimeModel19c(
+    "toTuning:TimeModel",
+    "SELECT stat_name \"Statistic\",\n"
+    "       ROUND(value/1000000, 2) \"Time (s)\",\n"
+    "       ROUND(value / NULLIF((SELECT value FROM v$sys_time_model WHERE stat_name = 'DB time'), 0) * 100, 1) \"% DB Time\"\n"
+    "  FROM v$sys_time_model\n"
+    " WHERE value > 0\n"
+    " ORDER BY value DESC",
+    "Display system time model statistics (Oracle 19c+)",
+    "1900",
+    "Oracle");
+
+/* Oracle 19c+ top timed events */
+static toSQL SQLTopTimedEvents19c(
+    "toTuning:TopTimedEvents",
+    "SELECT event \"Event\",\n"
+    "       total_waits \"Total Waits\",\n"
+    "       time_waited/100 \"Time Waited (s)\",\n"
+    "       average_wait/100 \"Avg Wait (s)\",\n"
+    "       wait_class \"Wait Class\"\n"
+    "  FROM v$system_event\n"
+    " WHERE wait_class != 'Idle'\n"
+    " ORDER BY time_waited DESC\n"
+    " FETCH FIRST 20 ROWS ONLY",
+    "Display top timed events (Oracle 19c+)",
+    "1900",
+    "Oracle");
+
+/* Pre-19c version of top timed events (no FETCH FIRST) */
+static toSQL SQLTopTimedEventsPre19c(
+    "toTuning:TopTimedEvents",
+    "SELECT * FROM (SELECT event \"Event\",\n"
+    "       total_waits \"Total Waits\",\n"
+    "       time_waited/100 \"Time Waited (s)\",\n"
+    "       average_wait/100 \"Avg Wait (s)\",\n"
+    "       wait_class \"Wait Class\"\n"
+    "  FROM v$system_event\n"
+    " WHERE wait_class != 'Idle'\n"
+    " ORDER BY time_waited DESC) WHERE ROWNUM <= 20",
+    "",
+    "1000",
+    "Oracle");
+
 static toSQL SQLLibraryCache("toTuning:LibraryCache",
                              "SELECT namespace,\n"
                              "       gets \"Gets\",\n"

@@ -45,7 +45,7 @@ OPTION(TEST_APP18 "TOMVC" ON)
 #Set our CMake minimum version
 #Require 2.4.2 for Qt finding
 #Require 2.4.3 for moc change detection and rpath updates for custom cairo install
-CMAKE_MINIMUM_REQUIRED(VERSION 3.1 FATAL_ERROR) # qt5 requirement
+CMAKE_MINIMUM_REQUIRED(VERSION 3.14 FATAL_ERROR) # Modern CMake requirement
 #CMAKE_POLICY(SET CMP0046 OLD) # The dependency target "revisiontag" of target "tora" does not exist
 #CMAKE_POLICY(SET CMP0042 OLD) # MACOSX_RPATH
 
@@ -134,8 +134,9 @@ SET(PLUGIN_PERMISSIONS WORLD_EXECUTE GROUP_EXECUTE OWNER_EXECUTE WORLD_READ GROU
 
 ##############################################################################################################
 ########## check for the CPU we build for                                                           ##########
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 IF (CMAKE_COMPILER_IS_GNUCC)
   SET(CMAKE_CXX_FLAGS_DEBUG   "-Wall -ggdb3 -O0 -fno-inline -rdynamic")
   SET(CMAKE_C_FLAGS_DEBUG     "-Wall -ggdb3 -O0 -fno-inline -rdynamic")
@@ -387,7 +388,7 @@ IF(DOXYGEN_FOUND)
 ENDIF(DOXYGEN_FOUND)
 
 # packaging related stuff
-SET(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Toolkit for Oracle")
+SET(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Toolkit for Oracle - with Oracle 19c/21c/23ai and RAC support")
 SET(CPACK_PACKAGE_NAME ${CMAKE_PROJECT_NAME})
 string(TOLOWER ${CMAKE_PROJECT_NAME} CPACK_PACKAGE_NAME)
 SET(CPACK_PACKAGE_DESCRIPTION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/README")

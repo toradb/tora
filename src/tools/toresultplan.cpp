@@ -96,6 +96,55 @@ static toSQL SQLViewPlan8("toResultPlan:ViewPlan",
                           "",
                           "0800");
 
+/* DBMS_XPLAN.DISPLAY_CURSOR - Enhanced execution plan display for Oracle 19c+ */
+static toSQL SQLDbmsXplanCursor("toResultPlan:DbmsXplanCursor",
+                                "SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(\n"
+                                "  sql_id => :sqlid<char[40],in>,\n"
+                                "  cursor_child_no => :chld<int,in>,\n"
+                                "  format => 'ALLSTATS LAST ADVANCED +ADAPTIVE +REPORT'))",
+                                "Get execution plan using DBMS_XPLAN.DISPLAY_CURSOR (Oracle 19c+)",
+                                "1900",
+                                "Oracle");
+
+/* DBMS_XPLAN.DISPLAY_CURSOR - for Oracle 11g-18c */
+static toSQL SQLDbmsXplanCursorPre19c("toResultPlan:DbmsXplanCursor",
+                                      "SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(\n"
+                                      "  sql_id => :sqlid<char[40],in>,\n"
+                                      "  cursor_child_no => :chld<int,in>,\n"
+                                      "  format => 'ALLSTATS LAST ADVANCED'))",
+                                      "",
+                                      "1100",
+                                      "Oracle");
+
+/* DBMS_XPLAN.DISPLAY_AWR - AWR-based execution plan display */
+static toSQL SQLDbmsXplanAWR("toResultPlan:DbmsXplanAWR",
+                             "SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_AWR(\n"
+                             "  sql_id => :sqlid<char[40],in>,\n"
+                             "  plan_hash_value => :phv<int,in>,\n"
+                             "  format => 'ALLSTATS ADVANCED'))",
+                             "Get execution plan from AWR using DBMS_XPLAN.DISPLAY_AWR",
+                             "1100",
+                             "Oracle");
+
+/* V$SQL_PLAN with additional 19c+ columns */
+static toSQL SQLViewVSQLPlan19c("toResultPlan:ViewVSQLPlan",
+                                "SELECT /* +NO_MERGE */ ID,NVL(Parent_ID,0) \n"
+                                "  , Operation    \n"
+                                "  , Options      \n"
+                                "  , Object_Name  \n"
+                                "  , Optimizer    \n"
+                                "  , cost         \n"
+                                "  , io_cost      \n"
+                                "  , Bytes        \n"
+                                "  , Cardinality  \n"
+                                "  , partition_start, partition_stop \n"
+                                "  , temp_space,time,access_predicates,filter_predicates \n"
+                                "FROM (SELECT * FROM V$SQL_PLAN WHERE sql_id = :sqlid<char[40],in> and child_number = :chld<char[10],in> ) \n"
+                                "START WITH id = 0 \n"
+                                "CONNECT BY PRIOR id = parent_id and prior address=address and prior nvl(hash_value, 0) = nvl(hash_value, 0) \n",
+                                "",
+                                "1900");
+
 ////////////////////////////////////////////////////////////////////////////////
 //                     toResultPlanView
 ////////////////////////////////////////////////////////////////////////////////

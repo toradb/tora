@@ -116,6 +116,53 @@ static toSQL SQLResourceLimit("toCurrent:ResourceLimit",
                               "SELECT * FROM v$resource_limit ORDER BY resource_name",
                               "List resource limits");
 
+/* Oracle 19c+ version info with component details */
+static toSQL SQLVersion19c("toCurrent:Version",
+                           "SELECT banner_full \"Version\" FROM v$version",
+                           "Display full version of Oracle (19c+)",
+                           "1900",
+                           "Oracle");
+
+/* Oracle 19c+ database properties */
+static toSQL SQLDatabaseProperties("toCurrent:DatabaseProperties",
+                                   "SELECT property_name \"Property\",\n"
+                                   "       property_value \"Value\",\n"
+                                   "       description \"Description\"\n"
+                                   "  FROM database_properties\n"
+                                   " ORDER BY property_name",
+                                   "Display database properties",
+                                   "1000",
+                                   "Oracle");
+
+/* Oracle 19c+ PDB (Pluggable Database) info for multitenant */
+static toSQL SQLPDBInfo("toCurrent:PDBInfo",
+                        "SELECT con_id \"Con ID\",\n"
+                        "       name \"PDB Name\",\n"
+                        "       open_mode \"Open Mode\",\n"
+                        "       restricted \"Restricted\",\n"
+                        "       total_size/1024/1024 \"Size (MB)\",\n"
+                        "       creation_time \"Created\"\n"
+                        "  FROM v$pdbs\n"
+                        " ORDER BY con_id",
+                        "Display pluggable database information (multitenant)",
+                        "1200",
+                        "Oracle");
+
+/* Oracle 19c+ feature usage statistics */
+static toSQL SQLFeatureUsage("toCurrent:FeatureUsage",
+                             "SELECT name \"Feature\",\n"
+                             "       detected_usages \"Detected Usages\",\n"
+                             "       currently_used \"Currently Used\",\n"
+                             "       first_usage_date \"First Used\",\n"
+                             "       last_usage_date \"Last Used\",\n"
+                             "       version \"Version\"\n"
+                             "  FROM dba_feature_usage_statistics\n"
+                             " WHERE detected_usages > 0\n"
+                             " ORDER BY name",
+                             "Display database feature usage statistics",
+                             "1100",
+                             "Oracle");
+
 toCurrent::toCurrent(QWidget *main, toConnection &connection)
     : toToolWidget(CurrentTool, "current.html", main, connection, "toCurrent")
 {

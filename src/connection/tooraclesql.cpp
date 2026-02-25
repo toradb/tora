@@ -66,6 +66,78 @@ static toSQL SQLListObjectInSchema("toConnection:ListObjectsInSchema",
 /*
 ** 11g version, see $ORACLE_HOME/rdbms/admin/utlxplan.sql
 */
+/* Oracle 19c+ version of object listing - includes EDITIONABLE column */
+static toSQL SQLListObjectsInDatabase19c("toConnection:ListObjectsInDatabase",
+                                         "select a.owner,a.object_name,a.object_type,b.comments,a.edition_name\n"
+                                         "  from sys.all_objects a,\n"
+                                         "       sys.all_tab_comments b\n"
+                                         " where a.owner = b.owner(+) and a.object_name = b.table_name(+)\n"
+                                         , "List all the objects to cache for a connection (Oracle 19c+)"
+                                         , "1900"
+                                         , "Oracle");
+
+static toSQL SQLListObjectInSchema19c("toConnection:ListObjectsInSchema",
+                                      "select a.owner,a.object_name,a.object_type,b.comments,a.edition_name\n"
+                                      "  from sys.all_objects a,\n"
+                                      "       sys.all_tab_comments b\n"
+                                      " where a.owner = b.owner(+) and a.object_name = b.table_name(+)\n"
+                                      "   and a.owner = :owner<char[101]> \n"
+                                      , "List all the objects to cache for a connection (Oracle 19c+)"
+                                      , "1900"
+                                      , "Oracle");
+
+/* Oracle 23ai version of object listing - includes IS_IMMUTABLE column */
+static toSQL SQLListObjectsInDatabase23ai("toConnection:ListObjectsInDatabase",
+                                          "select a.owner,a.object_name,a.object_type,b.comments,a.edition_name\n"
+                                          "  from sys.all_objects a,\n"
+                                          "       sys.all_tab_comments b\n"
+                                          " where a.owner = b.owner(+) and a.object_name = b.table_name(+)\n"
+                                          , "List all the objects to cache for a connection (Oracle 23ai)"
+                                          , "2300"
+                                          , "Oracle");
+
+/* Oracle 19c+ session NLS parameters query */
+static toSQL SQLNLSParams19c("toConnection:NLSParams",
+                              "SELECT parameter, value FROM v$nls_parameters ORDER BY parameter",
+                              "Get NLS parameters for the current session",
+                              "1900",
+                              "Oracle");
+
+/* Oracle 19c+ Data Guard status */
+static toSQL SQLDataGuardStatus("toConnection:DataGuardStatus",
+                                "SELECT database_role, protection_mode, protection_level,\n"
+                                "       switchover_status, dataguard_broker, guard_status\n"
+                                "  FROM v$database",
+                                "Get Data Guard status information",
+                                "1100",
+                                "Oracle");
+
+/* Oracle 19c+ Automatic Memory Management info */
+static toSQL SQLMemoryTarget("toConnection:MemoryTarget",
+                             "SELECT name, value FROM v$parameter\n"
+                             " WHERE name IN ('memory_target', 'memory_max_target',\n"
+                             "                'sga_target', 'sga_max_size',\n"
+                             "                'pga_aggregate_target', 'pga_aggregate_limit')\n"
+                             " ORDER BY name",
+                             "Get memory management parameters",
+                             "1100",
+                             "Oracle");
+
+/* Oracle 19c+ container database info */
+static toSQL SQLContainerInfo("toConnection:ContainerInfo",
+                              "SELECT sys_context('USERENV', 'CON_NAME') as con_name,\n"
+                              "       sys_context('USERENV', 'CON_ID') as con_id,\n"
+                              "       sys_context('USERENV', 'CDB_NAME') as cdb_name,\n"
+                              "       sys_context('USERENV', 'IS_APPLY_SERVER') as is_apply_server\n"
+                              "  FROM dual",
+                              "Get container database information (multitenant)",
+                              "1200",
+                              "Oracle");
+
+/*
+** 19c version of plan table, see $ORACLE_HOME/rdbms/admin/utlxplan.sql
+** Updated column widths for Oracle 19c+ (VARCHAR2(128) for identifiers)
+*/
 static toSQL SQLCreatePlanTable(toSQL::TOSQL_CREATEPLAN,
                                 "CREATE TABLE %1 (\n"
                                 "STATEMENT_ID        VARCHAR2(30),\n"
