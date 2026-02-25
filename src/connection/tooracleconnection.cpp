@@ -102,6 +102,22 @@ toConnectionSub* toOracleConnectionImpl::createConnection(void)
         else if (options.find("SYS_ASM") != options.end())
             session_mode = OCI_SYSASM;
 #endif
+#ifdef OCI_SYSBKP
+        else if (options.find("SYS_BACKUP") != options.end())
+            session_mode = OCI_SYSBKP;
+#endif
+#ifdef OCI_SYSDGD
+        else if (options.find("SYS_DGDBA") != options.end())
+            session_mode = OCI_SYSDGD;
+#endif
+#ifdef OCI_SYSKMT
+        else if (options.find("SYS_KMDBA") != options.end())
+            session_mode = OCI_SYSKMT;
+#endif
+#ifdef OCI_SYSRAC
+        else if (options.find("SYS_RAC") != options.end())
+            session_mode = OCI_SYSRAC;
+#endif
 
         do
         {
@@ -286,12 +302,53 @@ toOracleConnectionSub::toOracleConnectionSub(::trotl::OciConnection *conn, ::tro
     , _login(login)
     , _hasTransactionStat(new ::trotl::SqlStatement(*_conn, "select nvl2(dbms_transaction.local_transaction_id, 1, 0) from dual"))
     , _hasTransaction(NO_TRANSACTION)
+    , _isRAC(false)
+    , _oracleVersion(0)
 {
+    detectEnvironment();
 }
 
 toOracleConnectionSub::~toOracleConnectionSub()
 {
     delete _hasTransactionStat;
+}
+
+void toOracleConnectionSub::detectEnvironment()
+{
+    // Detect Oracle version
+    try
+    {
+        int major = (int)_login->_server.versionNumber();
+        int minor = (int)_login->_server.releaseNumber();
+        _oracleVersion = major * 100 + minor;
+
+        TLOG(5, toDecorator, __HERE__)
+                << "Oracle version detected: " << major << "." << minor
+                << " (internal: " << _oracleVersion << ")" << std::endl;
+    }
+    catch (...)
+    {
+        TLOG(5, toDecorator, __HERE__) << "Failed to detect Oracle version" << std::endl;
+        _oracleVersion = 0;
+    }
+
+    // Detect RAC
+    try
+    {
+        ::trotl::SqlStatement racStmt(*_conn,
+            "SELECT VALUE FROM V$OPTION WHERE PARAMETER = 'Real Application Clusters'");
+        char buf[64] = {0};
+        racStmt >> buf;
+        _isRAC = (QString::fromUtf8(buf).trimmed().toUpper() == "TRUE");
+
+        TLOG(5, toDecorator, __HERE__)
+                << "RAC detected: " << (_isRAC ? "YES" : "NO") << std::endl;
+    }
+    catch (...)
+    {
+        TLOG(5, toDecorator, __HERE__) << "Failed to detect RAC status (possibly insufficient privileges)" << std::endl;
+        _isRAC = false;
+    }
 }
 
 void toOracleConnectionSub::cancel()

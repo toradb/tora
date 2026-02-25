@@ -66,6 +66,30 @@ static toSQL SQLListObjectInSchema("toConnection:ListObjectsInSchema",
 /*
 ** 11g version, see $ORACLE_HOME/rdbms/admin/utlxplan.sql
 */
+/* Oracle 19c+ version of object listing - includes EDITIONABLE column */
+static toSQL SQLListObjectsInDatabase19c("toConnection:ListObjectsInDatabase",
+                                         "select a.owner,a.object_name,a.object_type,b.comments,a.edition_name\n"
+                                         "  from sys.all_objects a,\n"
+                                         "       sys.all_tab_comments b\n"
+                                         " where a.owner = b.owner(+) and a.object_name = b.table_name(+)\n"
+                                         , "List all the objects to cache for a connection (Oracle 19c+)"
+                                         , "1900"
+                                         , "Oracle");
+
+static toSQL SQLListObjectInSchema19c("toConnection:ListObjectsInSchema",
+                                      "select a.owner,a.object_name,a.object_type,b.comments,a.edition_name\n"
+                                      "  from sys.all_objects a,\n"
+                                      "       sys.all_tab_comments b\n"
+                                      " where a.owner = b.owner(+) and a.object_name = b.table_name(+)\n"
+                                      "   and a.owner = :owner<char[101]> \n"
+                                      , "List all the objects to cache for a connection (Oracle 19c+)"
+                                      , "1900"
+                                      , "Oracle");
+
+/*
+** 19c version of plan table, see $ORACLE_HOME/rdbms/admin/utlxplan.sql
+** Updated column widths for Oracle 19c+ (VARCHAR2(128) for identifiers)
+*/
 static toSQL SQLCreatePlanTable(toSQL::TOSQL_CREATEPLAN,
                                 "CREATE TABLE %1 (\n"
                                 "STATEMENT_ID        VARCHAR2(30),\n"

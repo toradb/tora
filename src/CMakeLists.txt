@@ -323,6 +323,12 @@ SET(TORA_MOC_CLASSES
   tools/toworksheet.h
   tools/toworksheetstatistic.h
 
+  # Oracle 19c/21c/23ai and RAC modernization tools
+  tools/toracmonitor.h
+  tools/toashviewer.h
+  tools/toasmmonitor.h
+  tools/tounifiedaudit.h
+
   ts_log/toostream.h
 
   views/tobindsview.h
@@ -616,6 +622,12 @@ SET(TORA_SOURCES
   tools/towaitevents.cpp
   tools/toworksheet.cpp
   tools/toworksheetstatistic.cpp
+
+  # Oracle 19c/21c/23ai and RAC modernization tools
+  tools/toracmonitor.cpp
+  tools/toashviewer.cpp
+  tools/toasmmonitor.cpp
+  tools/tounifiedaudit.cpp
 
   widgets/ExtendedTabWidget.cpp
   widgets/toabout.cpp

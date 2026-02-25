@@ -47,7 +47,20 @@
 #include "core/toconnectionsub.h"
 #include "core/utils.h"
 
+#include <vector>
+#include <string>
+
 class toOracleProvider;
+
+/** Oracle version constants for feature detection */
+enum OracleVersionEnum
+{
+    ORACLE_12C = 1200,
+    ORACLE_18C = 1800,
+    ORACLE_19C = 1900,
+    ORACLE_21C = 2100,
+    ORACLE_23AI = 2300
+};
 
 namespace trotl
 {
@@ -79,6 +92,17 @@ class toOracleConnectionImpl: public toConnection::connectionImpl
         ::trotl::OciEnv &_env;
 };
 
+/** Structure to hold RAC instance information */
+struct RACInstanceInfo
+{
+    int instanceNumber;
+    QString instanceName;
+    QString hostName;
+    QString status;
+    QString version;
+    QString startupTime;
+};
+
 class toOracleConnectionSub: public toConnectionSub
 {
         friend class oracleQuery;
@@ -99,6 +123,15 @@ class toOracleConnectionSub: public toConnectionSub
         toQAdditionalDescriptions* decribe(toCache::ObjectRef const&) override;
         toCache::ObjectRef resolve(toCache::ObjectRef const& objectName) override;
 
+        /** Check if connected to a RAC (Real Application Clusters) database */
+        bool isRAC() const { return _isRAC; }
+
+        /** Get the Oracle server version as an integer (e.g., 1900 for 19c) */
+        int oracleVersionNumber() const { return _oracleVersion; }
+
+        /** Check if Oracle version supports a specific feature */
+        bool supportsFeature(OracleVersionEnum minVersion) const { return _oracleVersion >= minVersion; }
+
     private:
         enum TransactionFlagStateEnum   // three state boolean NO/YES/DUNNO
         {
@@ -110,6 +143,11 @@ class toOracleConnectionSub: public toConnectionSub
         ::trotl::OciLogin *_login;
         ::trotl::SqlStatement *_hasTransactionStat;
         mutable TransactionFlagStateEnum _hasTransaction; // cache calls to hasTransaction()
+        bool _isRAC;           ///< True if connected to a RAC database
+        int  _oracleVersion;   ///< Oracle version as integer (e.g., 1900 for 19c)
+
+        /** Detect RAC configuration and Oracle version on connect */
+        void detectEnvironment();
 };
 
 
