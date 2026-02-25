@@ -132,6 +132,9 @@ class toOracleConnectionSub: public toConnectionSub
         /** Check if Oracle version supports a specific feature */
         bool supportsFeature(OracleVersionEnum minVersion) const { return _oracleVersion >= minVersion; }
 
+        /** Get list of RAC instances (populated after detectEnvironment) */
+        std::vector<RACInstanceInfo> const& racInstances() const { return _racInstances; }
+
     private:
         enum TransactionFlagStateEnum   // three state boolean NO/YES/DUNNO
         {
@@ -145,6 +148,7 @@ class toOracleConnectionSub: public toConnectionSub
         mutable TransactionFlagStateEnum _hasTransaction; // cache calls to hasTransaction()
         bool _isRAC;           ///< True if connected to a RAC database
         int  _oracleVersion;   ///< Oracle version as integer (e.g., 1900 for 19c)
+        std::vector<RACInstanceInfo> _racInstances; ///< List of RAC instances
 
         /** Detect RAC configuration and Oracle version on connect */
         void detectEnvironment();

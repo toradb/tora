@@ -343,6 +343,39 @@ void toOracleConnectionSub::detectEnvironment()
 
         TLOG(5, toDecorator, __HERE__)
                 << "RAC detected: " << (_isRAC ? "YES" : "NO") << std::endl;
+
+        // If RAC, populate instance list
+        if (_isRAC)
+        {
+            try
+            {
+                ::trotl::SqlStatement instStmt(*_conn,
+                    "SELECT inst_id, instance_name, host_name, status, version "
+                    "FROM GV$INSTANCE ORDER BY inst_id");
+                while (!instStmt.eof())
+                {
+                    RACInstanceInfo info;
+                    int instId;
+                    char instName[128] = {0};
+                    char hostName[256] = {0};
+                    char status[32] = {0};
+                    char version[64] = {0};
+                    instStmt >> instId >> instName >> hostName >> status >> version;
+                    info.instanceNumber = instId;
+                    info.instanceName = QString::fromUtf8(instName);
+                    info.hostName = QString::fromUtf8(hostName);
+                    info.status = QString::fromUtf8(status);
+                    info.version = QString::fromUtf8(version);
+                    _racInstances.push_back(info);
+                }
+                TLOG(5, toDecorator, __HERE__)
+                        << "RAC instances found: " << _racInstances.size() << std::endl;
+            }
+            catch (...)
+            {
+                TLOG(5, toDecorator, __HERE__) << "Failed to enumerate RAC instances" << std::endl;
+            }
+        }
     }
     catch (...)
     {

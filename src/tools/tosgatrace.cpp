@@ -266,6 +266,35 @@ static toSQL SQLSGATrace("toSGATrace:SGATrace",
                          "Display the contents of the SGA stack. Must have one hidden column "
                          "with SGA address at the end and a table name 'b' with a column username and must accept \"and ...\" clauses at end.");
 
+/* Oracle 19c+ SGA trace with additional columns (elapsed time, cpu time, sql_id) */
+static toSQL SQLSGATrace19c("toSGATrace:SGATrace",
+                            "SELECT a.SQL_Text \"SQL Text\",\n"
+                            "       a.First_Load_Time \"First Load Time\",\n"
+                            "       b.username \"Parsing Schema\",\n"
+                            "       a.Parse_Calls \"Parse Calls\",\n"
+                            "       a.Executions \"Executions\",\n"
+                            "       a.Sorts \"Sorts\",\n"
+                            "       a.Disk_Reads \"Disk Reads\",\n"
+                            "       a.Buffer_Gets \"Buffer Gets\",\n"
+                            "       a.Rows_Processed \"Rows\",\n"
+                            "       ROUND(a.Elapsed_Time/1000000, 2) \"Elapsed (s)\",\n"
+                            "       ROUND(a.Cpu_Time/1000000, 2) \"CPU (s)\",\n"
+                            "       a.Plan_Hash_Value \"Plan Hash\",\n"
+                            "       DECODE(a.Executions,0,'N/A',ROUND(a.Sorts/a.Executions,3)) \"Sorts/Exec\",\n"
+                            "       DECODE(a.Executions,0,'N/A',ROUND(a.Disk_Reads/a.Executions,3)) \"Disk/Exec\",\n"
+                            "       DECODE(a.Executions,0,'N/A',ROUND(a.Buffer_Gets/a.Executions,3)) \"Buffers/Exec\",\n"
+                            "       DECODE(a.Executions,0,'N/A',ROUND(a.Rows_Processed/a.Executions,3)) \"Rows/Exec\",\n"
+                            "       DECODE(a.Rows_Processed,0,'N/A',ROUND(a.Sorts/a.Rows_Processed,3)) \"Sorts/Rows\",\n"
+                            "       DECODE(a.Rows_Processed,0,'N/A',ROUND(a.Disk_Reads/a.Rows_Processed,3)) \"Disk/Rows\",\n"
+                            "       DECODE(a.Rows_Processed,0,'N/A',ROUND(a.Buffer_Gets/a.Rows_Processed,3)) \"Buffers/Rows\",\n"
+                            "       a.Address||':'||a.Hash_Value \" \", \n"
+                            "       a.sql_id \" SQL_ID\"               \n"
+                            "  from v$sqlarea a,\n"
+                            "       sys.all_users b\n"
+                            " where a.parsing_user_id = b.user_id",
+                            "",
+                            "1900");
+
 static toSQL SQLLongOps(TOSQL_LONGOPS,
                         "SELECT "
                         //"       b.opname \"Type\",                        \n"

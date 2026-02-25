@@ -586,6 +586,68 @@ toStorageDialog::toStorageDialog(toConnection &conn, const QString &tablespace, 
     }
 }
 
+/* Oracle 19c+ tablespace info with encryption and compression status */
+static toSQL SQLTablespaceInfo19c("toStorage:TablespaceInfo",
+                                  "SELECT min_extlen/1024,\n"
+                                  "       extent_management,\n"
+                                  "       contents,\n"
+                                  "       logging,\n"
+                                  "       status,\n"
+                                  "       initial_extent/1024,\n"
+                                  "       next_extent/1024,\n"
+                                  "       min_extents,\n"
+                                  "       max_extents,\n"
+                                  "       pct_increase\n"
+                                  "  FROM sys.dba_tablespaces\n"
+                                  " WHERE tablespace_name = :nam<char[70]>",
+                                  "Get information about a tablespace (Oracle 19c+)",
+                                  "1900",
+                                  "Oracle");
+
+/* Tablespace usage summary with free space and usage percentage */
+static toSQL SQLTablespaceUsage("toStorage:TablespaceUsage",
+                                "SELECT t.tablespace_name \"Tablespace\",\n"
+                                "       t.status \"Status\",\n"
+                                "       t.contents \"Contents\",\n"
+                                "       t.extent_management \"Extent Mgmt\",\n"
+                                "       t.segment_space_management \"Segment Mgmt\",\n"
+                                "       ROUND(d.total_mb, 2) \"Total (MB)\",\n"
+                                "       ROUND(d.total_mb - NVL(f.free_mb, 0), 2) \"Used (MB)\",\n"
+                                "       ROUND(NVL(f.free_mb, 0), 2) \"Free (MB)\",\n"
+                                "       ROUND((d.total_mb - NVL(f.free_mb, 0)) / d.total_mb * 100, 1) \"Used %\",\n"
+                                "       d.autoextensible \"Auto Extend\"\n"
+                                "  FROM sys.dba_tablespaces t\n"
+                                "  JOIN (SELECT tablespace_name,\n"
+                                "              SUM(bytes)/1024/1024 total_mb,\n"
+                                "              MAX(autoextensible) autoextensible\n"
+                                "         FROM sys.dba_data_files GROUP BY tablespace_name\n"
+                                "        UNION ALL\n"
+                                "       SELECT tablespace_name,\n"
+                                "              SUM(bytes)/1024/1024 total_mb,\n"
+                                "              MAX(autoextensible) autoextensible\n"
+                                "         FROM sys.dba_temp_files GROUP BY tablespace_name) d\n"
+                                "    ON t.tablespace_name = d.tablespace_name\n"
+                                "  LEFT JOIN (SELECT tablespace_name,\n"
+                                "                    SUM(bytes)/1024/1024 free_mb\n"
+                                "               FROM sys.dba_free_space GROUP BY tablespace_name) f\n"
+                                "    ON t.tablespace_name = f.tablespace_name\n"
+                                " ORDER BY t.tablespace_name",
+                                "Display tablespace usage summary with free space",
+                                "0900",
+                                "Oracle");
+
+/* Tablespace encryption status for 19c+ (TDE) */
+static toSQL SQLTablespaceEncryption("toStorage:TablespaceEncryption",
+                                     "SELECT tablespace_name \"Tablespace\",\n"
+                                     "       encrypted \"Encrypted\",\n"
+                                     "       status \"Status\"\n"
+                                     "  FROM dba_tablespaces\n"
+                                     " WHERE encrypted = 'YES'\n"
+                                     " ORDER BY tablespace_name",
+                                     "Display encrypted tablespaces (TDE)",
+                                     "1200",
+                                     "Oracle");
+
 static toSQL SQLDatafileInfo("toStorage:DatafileInfo",
                              "SELECT bytes/1024,\n"
                              "       autoextensible,\n"

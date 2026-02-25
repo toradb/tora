@@ -301,6 +301,73 @@ static toSQL SQLCurrentBackup7("toBackup:CurrentBackup",
                                "",
                                "0703");
 
+/* Oracle 19c+ RMAN backup progress with additional detail columns */
+static toSQL SQLCurrentBackup19c("toBackup:CurrentBackup",
+                                 "SELECT SID \"Sid\",\n"
+                                 "       SERIAL# \"Serial#\",\n"
+                                 "       CONTEXT \"Context\",\n"
+                                 "       SOFAR \"So far\",\n"
+                                 "       TOTALWORK \"Total\",\n"
+                                 "       ROUND(SOFAR/TOTALWORK*100,2) \"% Complete\",\n"
+                                 "       ELAPSED_SECONDS \"Elapsed (s)\",\n"
+                                 "       TIME_REMAINING \"Remaining (s)\",\n"
+                                 "       OPNAME \"Operation\"\n"
+                                 "  FROM V$SESSION_LONGOPS\n"
+                                 " WHERE OPNAME LIKE 'RMAN%'\n"
+                                 "   AND OPNAME NOT LIKE '%aggregate%'\n"
+                                 "   AND TOTALWORK != 0\n"
+                                 "   AND SOFAR <> TOTALWORK",
+                                 "Display current RMAN progress (Oracle 19c+)",
+                                 "1900");
+
+/* RMAN backup set summary */
+static toSQL SQLRMANBackupSets("toBackup:RMANBackupSets",
+                               "SELECT bs.recid \"BS Key\",\n"
+                               "       DECODE(backup_type, 'L', 'Archive Log', 'D', 'Datafile Full', 'I', 'Incremental') \"Type\",\n"
+                               "       device_type \"Device\",\n"
+                               "       TO_CHAR(bs.start_time, 'YYYY-MM-DD HH24:MI:SS') \"Start Time\",\n"
+                               "       TO_CHAR(bs.completion_time, 'YYYY-MM-DD HH24:MI:SS') \"End Time\",\n"
+                               "       bs.elapsed_seconds \"Elapsed (s)\",\n"
+                               "       bp.tag \"Tag\",\n"
+                               "       bs.status \"Status\"\n"
+                               "  FROM v$backup_set bs\n"
+                               "  JOIN v$backup_piece bp ON bs.set_stamp = bp.set_stamp AND bs.set_count = bp.set_count\n"
+                               " ORDER BY bs.start_time DESC\n"
+                               " FETCH FIRST 50 ROWS ONLY",
+                               "Display RMAN backup set summary (Oracle 19c+)",
+                               "1900",
+                               "Oracle");
+
+/* Pre-19c RMAN backup set summary (no FETCH FIRST) */
+static toSQL SQLRMANBackupSetsPre19c("toBackup:RMANBackupSets",
+                                     "SELECT * FROM (SELECT bs.recid \"BS Key\",\n"
+                                     "       DECODE(backup_type, 'L', 'Archive Log', 'D', 'Datafile Full', 'I', 'Incremental') \"Type\",\n"
+                                     "       device_type \"Device\",\n"
+                                     "       TO_CHAR(bs.start_time, 'YYYY-MM-DD HH24:MI:SS') \"Start Time\",\n"
+                                     "       TO_CHAR(bs.completion_time, 'YYYY-MM-DD HH24:MI:SS') \"End Time\",\n"
+                                     "       bs.elapsed_seconds \"Elapsed (s)\",\n"
+                                     "       bp.tag \"Tag\",\n"
+                                     "       bs.status \"Status\"\n"
+                                     "  FROM v$backup_set bs\n"
+                                     "  JOIN v$backup_piece bp ON bs.set_stamp = bp.set_stamp AND bs.set_count = bp.set_count\n"
+                                     " ORDER BY bs.start_time DESC) WHERE ROWNUM <= 50",
+                                     "",
+                                     "0900",
+                                     "Oracle");
+
+/* Fast Recovery Area usage */
+static toSQL SQLFRAUsage("toBackup:FRAUsage",
+                         "SELECT name \"Name\",\n"
+                         "       space_limit/1024/1024/1024 \"Limit (GB)\",\n"
+                         "       space_used/1024/1024/1024 \"Used (GB)\",\n"
+                         "       space_reclaimable/1024/1024/1024 \"Reclaimable (GB)\",\n"
+                         "       ROUND(space_used/NULLIF(space_limit,0)*100, 1) \"Used %\",\n"
+                         "       number_of_files \"Files\"\n"
+                         "  FROM v$recovery_file_dest",
+                         "Display Fast Recovery Area usage",
+                         "1000",
+                         "Oracle");
+
 static toSQL SQLCorruptedBlock("toBackup:CorruptedBackup",
 		" select c.*, owner,segment_name            \n"
 		" from V$DATABASE_BLOCK_CORRUPTION c        \n"
